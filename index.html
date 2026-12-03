@@ -237,9 +237,29 @@ async function vConf(){
  const seg=[['indicacao','Pendentes'],['confirmado','Confirmados'],['descartado','Descartados']];
  $('#main').innerHTML=`<div class="seg">${seg.map(s=>`<div class="${sub.conf===s[0]?'on':''}" onclick="sub.conf='${s[0]}';render()">${s[1]}</div>`).join('')}</div><div id="cb"></div>`;
  const d=await q(sb.from('people').select('*').eq('status',sub.conf).order('created_at',{ascending:false}).limit(300));
+ window._conf=d;
  $('#cb').innerHTML=d.length?d.map(p=>pessoa(p,sub.conf==='indicacao'
   ?`<div class="acts"><div class="ok" onclick="setStatus('${p.id}','confirmado')">Confirmar</div><div class="no" onclick="setStatus('${p.id}','descartado')">Descartar</div></div>`
-  :`<div class="acts"><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar para pendente</div></div>`)).join(''):'<div class="empty">Nada por aqui.</div>';
+  :sub.conf==='confirmado'
+  ?`<div class="acts"><div class="nt" onclick="editar('${p.id}')">Editar</div><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar a pendentes</div></div>`
+  :`<div class="acts"><div class="nt" onclick="editar('${p.id}')">Editar</div><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar a pendentes</div></div>`)).join(''):'<div class="empty">Nada por aqui.</div>';
+}
+function editar(id){
+ const p=(window._conf||[]).find(x=>x.id===id);if(!p)return;
+ $('#main').innerHTML=`<div class="card"><h3>Editar cadastro</h3>
+ <label style="margin-top:0">Nome</label><input id="e_nome" value="${esc(p.name)}">
+ <label>Rua ou avenida</label><input id="e_rua" value="${esc(p.street||'')}">
+ <div class="half"><div><label>Número</label><input id="e_num" value="${esc(p.number||'')}"></div><div><label>Bairro</label><input id="e_bairro" value="${esc(p.district||'')}"></div></div>
+ <label>Congregação</label><select id="e_cong">${congs.map(c=>`<option value="${c.id}" ${c.id===p.congregation_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+ <label>Observações</label><textarea id="e_obs" rows="3">${esc(p.notes||'')}</textarea>
+ <button class="btn" onclick="salvaEdicao('${p.id}')">Salvar alterações</button>
+ <button class="btn sec" onclick="render()">Cancelar</button></div>`;
+}
+async function salvaEdicao(id){
+ const nome=$('#e_nome').value.trim()||'não informado';
+ await q(sb.from('people').update({name:nome,street:$('#e_rua').value.trim()||null,number:$('#e_num').value.trim()||null,district:$('#e_bairro').value.trim()||null,congregation_id:+$('#e_cong').value,notes:$('#e_obs').value.trim()||null}).eq('id',id));
+ toast('Cadastro atualizado');
+ render();
 }
 async function setStatus(id,status){
  const u={status};
