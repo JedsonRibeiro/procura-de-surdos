@@ -13,7 +13,9 @@
 <title>Procura de Surdos</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#f8f9fb;--line:#e8ebf0;--tx:#454c5b;--mut:#9aa1ae;--azul:#6f93c4;--azulb:#eef3fa;--ant:#5b616e;--ind:#f0cf72;--con:#7fc7a0;--des:#e69a9a}
+:root{--card:#fff;--seg:#eef0f4;--segon:#fff;--okbg:#f3fbf7;--nobg:#fff6f6;--bg:#f8f9fb;--line:#e8ebf0;--tx:#454c5b;--mut:#9aa1ae;--azul:#6f93c4;--azulb:#eef3fa;--ant:#5b616e;--ind:#f0cf72;--con:#7fc7a0;--des:#e69a9a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=claro]){--card:#1f2229;--seg:#262a33;--segon:#343945;--okbg:#1e2b25;--nobg:#2e2224;--bg:#16181d;--line:#2e323b;--tx:#d9dde5;--mut:#8a919e;--azul:#7fa3d4;--ant:#9aa1ae;color-scheme:dark}}
+:root[data-theme=escuro]{--card:#1f2229;--seg:#262a33;--segon:#343945;--okbg:#1e2b25;--nobg:#2e2224;--bg:#16181d;--line:#2e323b;--tx:#d9dde5;--mut:#8a919e;--azul:#7fa3d4;--ant:#9aa1ae;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--tx);font:300 15px/1.4 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
 #app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
@@ -21,7 +23,7 @@ body{background:var(--bg);color:var(--tx);font:300 15px/1.4 -apple-system,"SF Pr
 .top h1{font-size:21px;font-weight:300}
 .top p{font-size:12.5px;color:var(--mut);margin-top:2px}
 main{flex:1;padding:8px 16px 110px}
-nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 max(10px,env(safe-area-inset-bottom));font-size:11px;color:var(--mut)}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 max(10px,env(safe-area-inset-bottom));font-size:11px;color:var(--mut)}
 nav div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;cursor:pointer}
 nav div{color:var(--mut);opacity:.75}
 nav .on{opacity:1}
@@ -31,33 +33,33 @@ nav .t-libras{color:#5fb589}
 nav .t-projeto{color:#6f93c4}
 nav .t-config{color:#8a919e}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.seg{display:flex;background:#eef0f4;border-radius:12px;padding:3px;margin-bottom:14px}
+.seg{display:flex;background:var(--seg);border-radius:12px;padding:3px;margin-bottom:14px}
 .seg div{flex:1;text-align:center;font-size:13.5px;padding:9px 0;border-radius:10px;color:var(--mut);cursor:pointer}
-.seg .on{background:#fff;color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.seg .on{background:var(--segon);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.05)}
 label{display:block;font-size:12px;color:var(--mut);margin:12px 0 5px}
-input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;color:var(--tx);outline:none}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font:inherit;font-size:15px;color:var(--tx);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--azul)}
 .half{display:flex;gap:10px}.half>*{flex:1}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:400 15px inherit;font-family:inherit;background:var(--azul);color:#fff;text-align:center;cursor:pointer;margin-top:14px}
-.btn.sec{background:#fff;color:var(--azul);border:1px solid var(--line);margin-top:8px}
+.btn.sec{background:var(--card);color:var(--azul);border:1px solid var(--line);margin-top:8px}
 .btn.sm{padding:9px 12px;font-size:13px;margin-top:0;width:auto;display:inline-block}
 .ghost{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
 .card h3{font-size:14px;font-weight:400;margin-bottom:8px}
 .mut{color:var(--mut);font-size:12px}
-.pers{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px}
+.pers{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;display:flex;gap:12px}
 .pers .bd{width:3px;border-radius:3px;flex:none}
 .pers .nm{font-size:15px}
 .pers .sub{font-size:12px;color:var(--mut);margin-top:2px}
 .chip{font-size:11px;color:var(--mut);margin-top:4px}
 .acts{display:flex;gap:8px;margin-top:10px}
 .acts div{flex:1;text-align:center;font-size:13px;padding:9px 0;border-radius:11px;border:1px solid;cursor:pointer}
-.ok{color:#4d9c74;border-color:#bfe3d0;background:#f3fbf7}.no{color:#c46d6d;border-color:#f0cccc;background:#fff6f6}.nt{color:var(--mut);border-color:var(--line)}
+.ok{color:#4d9c74;border-color:#bfe3d0;background:var(--okbg)}.no{color:#c46d6d;border-color:#f0cccc;background:var(--nobg)}.nt{color:var(--mut);border-color:var(--line)}
 .cnt{display:flex;gap:8px;margin-bottom:12px}
-.cnt .c{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 0 9px;text-align:center}
+.cnt .c{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 0 9px;text-align:center}
 .cnt .n{font-size:22px}.cnt .l{font-size:10.5px;color:var(--mut)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-bottom:4px}
-.bar{height:5px;background:#eef0f4;border-radius:5px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--con)}
+.bar{height:5px;background:var(--seg);border-radius:5px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--con)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #map{height:230px;border-radius:14px;border:1px solid var(--line)}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;max-width:520px;margin:auto;background:#454c5b;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none;z-index:9999}
@@ -78,7 +80,9 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 
 const ST={anterior:['Cadastro anterior','var(--ant)'],indicacao:['Indicação','var(--ind)'],confirmado:['Confirmado','var(--con)'],descartado:['Descartado','var(--des)']};
 const ROLES={congregacao:'Cadastro (congregação)',grupo:'Confirmação (grupo)',admin_ls:'Congregação de Libras',projeto:'Responsável do projeto',admin:'Administrador'};
-const ACCESS={congregacao:['cadastrar'],grupo:['cadastrar','confirmar'],admin_ls:['libras'],projeto:['projeto'],admin:['config','cadastrar','confirmar','libras','projeto']};
+const ORDER=['cadastrar','confirmar','libras','projeto','config'];
+const ACCESS={congregacao:ORDER.slice(0,1),grupo:ORDER.slice(0,2),admin_ls:ORDER.slice(0,3),projeto:ORDER.slice(0,4),admin:ORDER};
+const START={congregacao:'cadastrar',grupo:'confirmar',admin_ls:'libras',projeto:'projeto',admin:'config'};
 const TABS={cadastrar:'Cadastrar',confirmar:'Confirmação',libras:'Libras',projeto:'Projeto',config:'Configuração'};
 const ICON={
  cadastrar:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -87,8 +91,17 @@ const ICON={
  projeto:'<svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>',
  config:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>'
 };
-let me=null,region=null,groups=[],congs=[],tab=null,map=null,marker=null;
+let me=null,region=null,groups=[],congs=[],tab=null,map=null,marker=null,LINK=null,curCong=null,editing=null;
 let sub={cad:'nova',conf:'indicacao'};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function aplicaTema(){document.documentElement.dataset.theme={claro:'claro',escuro:'escuro'}[ls.get('psd_tema')]||''}
+function tema(){const n={'':'escuro',escuro:'claro',claro:''}[ls.get('psd_tema')||'']||'';ls.set('psd_tema',n);aplicaTema();if($('nav'))shell()}
+const temaLb=()=>({claro:'Claro',escuro:'Escuro'}[ls.get('psd_tema')]||'Auto');
+aplicaTema();
+const countsLine=c=>[['anteriores','--ant','anteriores'],['indicacoes','--ind','indicações'],['confirmados','--con','confirmados'],['descartados','--des','descartados']].map(x=>`<span style="margin-right:12px;white-space:nowrap"><span class="dot" style="background:var(${x[1]});margin:0 5px 0 0"></span>${c[x[0]]||0} ${x[2]}</span>`).join('');
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){toast(error.message);throw error}return data}
+const cadCode=()=>LINK?LINK.code:(congs.find(c=>c.id===curCong)||{}).access_code;
+const cadWho=()=>LINK?LINK.who:me.full_name;
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -104,7 +117,9 @@ function loginView(msg){
  <label>Senha</label><input id="pw" type="password" autocomplete="current-password">
  <button class="btn" onclick="entrar()">Entrar</button>
  <button class="btn sec" onclick="criarConta()">Criar conta</button>
- <p class="mut" style="margin-top:14px">${esc(msg||'Depois de criar a conta, o administrador libera seu acesso.')}</p></div>`;
+ <p class="mut" style="margin-top:14px">${esc(msg||'Depois de criar a conta, o administrador libera seu acesso.')}</p>
+ <p class="mut" style="margin-top:28px">Recebeu um link de cadastro da sua congregação?</p>
+ <input id="lk" placeholder="Cole o link ou código aqui" style="margin-top:8px"><button class="btn sec" onclick="usaLink()">Usar link</button></div>`;
 }
 async function entrar(){
  const {error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});
@@ -119,9 +134,49 @@ async function criarConta(){
  if(data.session)boot();else loginView('Conta criada. Confirme pelo e-mail recebido e depois entre.');
 }
 async function logout(){await sb.auth.signOut();loginView()}
+function usaLink(){
+ let v=$('#lk').value.trim();if(!v)return;
+ try{const u=new URL(v);v=u.searchParams.get('c')||''}catch(e){}
+ if(!v)return toast('Link inválido');
+ ls.set('psd_code',v);boot();
+}
+function saiLink(){ls.del('psd_code');ls.del('psd_name');LINK=null;congs=[];loginView()}
+function setManifest(code){try{
+ const base=location.origin+location.pathname.replace(/[^/]*$/,'');
+ const m={name:'Procura de Surdos',short_name:'Procura de Surdos',start_url:base+'?c='+code,scope:base,display:'standalone',background_color:'#f8f9fb',theme_color:'#f8f9fb',icons:[{src:base+'icon-v2-192.png',sizes:'192x192',type:'image/png'},{src:base+'icon-v2-512.png',sizes:'512x512',type:'image/png'}]};
+ document.querySelector('link[rel=manifest]').href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));
+}catch(e){}}
+async function linkMode(code){
+ let info;
+ try{info=await rpc('cad_info',{p_code:code})}catch(e){ls.del('psd_code');return loginView('Link inválido ou antigo. Peça um novo link ao responsável.')}
+ me=null;region={name:info.region};congs=[{id:info.id,name:info.name,goal:info.goal,access_code:code}];
+ LINK={code,id:info.id,name:info.name,region:info.region,who:ls.get('psd_name')||''};
+ setManifest(code);
+ if(!LINK.who)return askName();
+ tab='cadastrar';shell();
+}
+function askName(){
+ $('#app').innerHTML=`<div class="login"><h1>${esc(LINK.region)}</h1><p class="mut">Congregação ${esc(LINK.name)}</p>
+ <label>Seu nome e sobrenome</label><input id="qn" autocomplete="name">
+ <button class="btn" onclick="gravaNome()">Continuar</button>
+ <p class="mut" style="margin-top:14px">Só na primeira vez. Depois o aplicativo já reconhece você.</p></div>`;
+}
+function gravaNome(){
+ const n=$('#qn').value.trim().replace(/\s+/g,' ');
+ if(n.split(' ').length<2)return toast('Informe nome e sobrenome');
+ ls.set('psd_name',n);LINK.who=n;tab='cadastrar';shell();
+}
+function trocaNome(){
+ if(!LINK)return;
+ const n=(prompt('Seu nome e sobrenome',LINK.who)||'').trim().replace(/\s+/g,' ');
+ if(n.split(' ').length<2)return;
+ ls.set('psd_name',n);LINK.who=n;shell();
+}
 async function boot(){
+ const uc=new URLSearchParams(location.search).get('c');
+ if(uc){ls.set('psd_code',uc);history.replaceState(null,'',location.pathname);return linkMode(uc)}
  const {data:{session}}=await sb.auth.getSession();
- if(!session)return loginView();
+ if(!session){const sc=ls.get('psd_code');return sc?linkMode(sc):loginView()}
  const {data:p,error:perr}=await sb.from('profiles').select('*').eq('id',session.user.id).maybeSingle();
  if(!p){
   $('#app').innerHTML=`<div class="login"><h1>Quase lá</h1><p class="mut" style="margin:8px 0 16px">Sua conta (${esc(session.user.email)}) ainda não foi liberada. Peça ao administrador para liberar este e-mail.</p>${perr?`<p class="mut" style="margin-bottom:16px;color:#c46d6d">Detalhe técnico: ${esc(perr.message)} (${esc(perr.code||'')})</p>`:''}<p class="mut" style="margin-bottom:16px">ID: ${esc(session.user.id)}</p><button class="btn sec" onclick="logout()">Sair</button></div>`;
@@ -129,7 +184,8 @@ async function boot(){
  }
  me=p;
  await loadData();
- tab=ACCESS[me.role][0];
+ tab=START[me.role];
+ curCong=me.congregation_id||(congs[0]||{}).id;
  shell();
 }
 async function loadData(){
@@ -140,8 +196,9 @@ async function loadData(){
  region=r.data;groups=g.data||[];congs=c.data||[];
 }
 function shell(){
- const t=ACCESS[me.role];
- $('#app').innerHTML=`<header class="top"><div><h1>${esc(region?region.name:'Procura de Surdos')}</h1><p>${esc(me.full_name)} · ${ROLES[me.role]}</p></div><button class="ghost" onclick="logout()">Sair</button></header><main id="main"></main><nav>${t.map(k=>`<div class="t-${k} ${k===tab?'on':''}" onclick="go('${k}')">${ICON[k]}<span>${TABS[k]}</span></div>`).join('')}</nav>`;
+ const t=LINK?['cadastrar']:ACCESS[me.role];
+ const sub1=LINK?`<span onclick="trocaNome()" style="cursor:pointer">${esc(LINK.who)} · ${esc(LINK.name)}</span>`:`${esc(me.full_name)} · ${ROLES[me.role]}`;
+ $('#app').innerHTML=`<header class="top"><div><h1>${esc(region?region.name:'Procura de Surdos')}</h1><p>${sub1}</p></div><div style="text-align:right"><button class="ghost" onclick="tema()">${temaLb()}</button><br><button class="ghost" onclick="${LINK?'saiLink()':'logout()'}">Sair</button></div></header><main id="main"></main><nav>${t.map(k=>`<div class="t-${k} ${k===tab?'on':''}" onclick="go('${k}')">${ICON[k]}<span>${TABS[k]}</span></div>`).join('')}</nav>`;
  render();
 }
 function go(k){tab=k;shell()}
@@ -157,7 +214,7 @@ function pessoa(p,acts){
  return `<div class="pers"><div class="bd" style="background:${cor}"></div><div style="flex:1;min-width:0">
  <div class="nm">${esc(p.name)}</div>
  <div class="sub">${esc([p.district,end].filter(Boolean).join(' · '))}</div>
- <div class="chip">${esc(congName(p.congregation_id))} · ${lb} · ${new Date(p.created_at).toLocaleDateString('pt-BR')}${p.discard_reason?' · '+esc(p.discard_reason):''}</div>
+ <div class="chip">${esc(congName(p.congregation_id))} · ${lb} · ${new Date(p.created_at).toLocaleDateString('pt-BR')}${p.discard_reason?' · '+esc(p.discard_reason):''}${p.created_by_name?' · por '+esc(p.created_by_name):''}</div>
  ${mapLinks(p)}
  ${acts||''}</div></div>`;
 }
@@ -175,27 +232,39 @@ function mapLinks(p){
 }
 
 /* ---------- CADASTRAR ---------- */
-function vCad(){
- $('#main').innerHTML=`<div class="seg"><div class="${sub.cad==='nova'?'on':''}" onclick="sub.cad='nova';render()">Nova indicação</div><div class="${sub.cad==='lista'?'on':''}" onclick="sub.cad='lista';render()">Indicações</div></div><div id="cb"></div>`;
- sub.cad==='nova'?formNova():listaCad();
+async function vCad(){
+ if(!LINK&&!congs.length){$('#main').innerHTML='<div class="empty">Nenhuma congregação cadastrada ainda.<br>Peça ao administrador (Configuração).</div>';return}
+ const pick=(!LINK&&congs.length>1&&me.role!=='congregacao')?`<select onchange="curCong=+this.value;editing=null;render()" style="margin-bottom:12px">${congs.map(c=>`<option value="${c.id}" ${c.id===curCong?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'';
+ if(sub.cad==='lista')editing=null;
+ $('#main').innerHTML=`${pick}<div id="prog"></div><div class="seg"><div class="${sub.cad==='nova'?'on':''}" onclick="sub.cad='nova';editing=null;render()">${editing?'Editar indicação':'Nova indicação'}</div><div class="${sub.cad==='lista'?'on':''}" onclick="sub.cad='lista';render()">Indicação feita</div></div><div id="cb"></div>`;
+ progresso();
+ sub.cad==='nova'?formNova(editing):listaCad();
 }
-function formNova(){
- if(!congs.length){$('#cb').innerHTML='<div class="empty">Nenhuma congregação cadastrada ainda.<br>Peça ao administrador (Configuração).</div>';return}
- const fixa=me.role==='congregacao'?me.congregation_id:null;
+async function progresso(){
+ try{
+  const i=await rpc('cad_info',{p_code:cadCode()});
+  const el=$('#prog');if(!el)return;
+  const pct=i.goal?Math.round(i.confirmados/i.goal*100):0;
+  el.innerHTML=`<div class="card"><div class="row"><span>${esc(i.name)}</span><span class="mut">${i.confirmados} de ${i.goal} confirmados</span></div><div class="bar"><i style="width:${Math.min(pct,100)}%"></i></div><div class="mut" style="font-size:12px">${countsLine(i)}</div></div>`;
+ }catch(e){}
+}
+function formNova(p){
+ const v=k=>esc(p&&p[k]!=null?p[k]:'');
  $('#cb').innerHTML=`
- <label style="margin-top:0">Nome</label><input id="f_nome" placeholder="Nome ou deixe em branco se não souber">
- <label>Rua ou avenida</label><input id="f_rua">
- <div class="half"><div><label>Número</label><input id="f_num" inputmode="numeric"></div><div><label>Bairro</label><input id="f_bairro"></div></div>
- <div class="half"><div><label>Cidade</label><input id="f_cid" value="Porto Alegre"></div><div><label>Congregação</label><select id="f_cong">${fixa?'':'<option value="">Selecione</option>'}${congs.filter(c=>!fixa||c.id===fixa).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div></div>
+ <label style="margin-top:0">Nome</label><input id="f_nome" value="${p&&p.name!=='não informado'?v('name'):''}" placeholder="Nome ou deixe em branco se não souber">
+ <label>Rua ou avenida</label><input id="f_rua" value="${v('street')}">
+ <div class="half"><div><label>Número</label><input id="f_num" inputmode="numeric" value="${v('number')}"></div><div><label>Bairro</label><input id="f_bairro" value="${v('district')}"></div></div>
+ <label>Cidade</label><input id="f_cid" value="Porto Alegre">
  <label>Localização no mapa</label><div id="map"></div>
  <div class="half" style="margin-top:8px"><button class="btn sec sm" style="width:100%" onclick="buscar()">Buscar endereço</button><button class="btn sec sm" style="width:100%" onclick="meuLocal()">Minha localização</button></div>
  <button class="btn sec" onclick="abrirMaps()">Abrir no Google Maps</button>
  <p class="mut" style="margin-top:6px">Toque no mapa ou arraste o marcador para ajustar.</p>
- <label>Observações (opcional)</label><textarea id="f_obs" rows="2"></textarea>
- <button class="btn" onclick="salvar()">Salvar indicação</button>`;
+ <label>Observações (opcional)</label><textarea id="f_obs" rows="2">${v('notes')}</textarea>
+ <button class="btn" onclick="salvar(${p?`'${p.id}'`:'null'})">${p?'Salvar alterações':'Salvar indicação'}</button>${p?`<button class="btn sec" onclick="editing=null;sub.cad='lista';render()">Cancelar</button>`:''}`;
  map=L.map('map').setView([-30.0346,-51.2177],12);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
  map.on('click',e=>pin(e.latlng.lat,e.latlng.lng,false));
+ if(p&&p.lat!=null&&p.lng!=null){pin(p.lat,p.lng,false);map.setView([p.lat,p.lng],17)}
 }
 function pin(lat,lng,zoom=true){
  if(!marker)marker=L.marker([lat,lng],{draggable:true}).addTo(map);else marker.setLatLng([lat,lng]);
@@ -221,29 +290,25 @@ function abrirMaps(){
  else u='https://www.google.com/maps/search/'+encodeURIComponent([$('#f_rua').value,$('#f_num').value,$('#f_bairro').value,$('#f_cid').value].filter(Boolean).join(', '));
  window.open(u,'_blank');
 }
-async function salvar(){
- const cong=+$('#f_cong').value;
- if(!cong)return toast('Escolha a congregação');
+async function salvar(id){
  const nome=$('#f_nome').value.trim()||'não informado',rua=$('#f_rua').value.trim(),num=$('#f_num').value.trim();
  if(!rua&&!marker)return toast('Informe a rua ou marque no mapa');
- if(nome!=='não informado'){
-  const d=await q(sb.from('people').select('id,name').ilike('name',nome).limit(1));
-  if(d.length&&!confirm(`Já existe “${d[0].name}” cadastrado(a). Salvar mesmo assim?`))return;
- }
- if(rua&&num){
-  const d=await q(sb.from('people').select('id,name').ilike('street',rua).eq('number',num).limit(1));
-  if(d.length&&!confirm(`Já existe cadastro neste endereço (${d[0].name}). Salvar mesmo assim?`))return;
+ if(!id){
+  const d=await rpc('cad_dup',{p_code:cadCode(),p_name:nome,p_street:rua,p_number:num});
+  if(d&&!confirm(`Já existe cadastro de “${d.name}” com esses dados. Salvar mesmo assim?`))return;
  }
  const l=marker?marker.getLatLng():null;
- await q(sb.from('people').insert({name:nome,street:rua||null,number:num||null,district:$('#f_bairro').value.trim()||null,
-  congregation_id:cong,region_id:me.region_id,lat:l?l.lat:null,lng:l?l.lng:null,notes:$('#f_obs').value.trim()||null}));
- toast('Indicação salva');
+ const a={p_code:cadCode(),p_name:nome,p_street:rua||null,p_number:num||null,p_district:$('#f_bairro').value.trim()||null,p_lat:l?l.lat:null,p_lng:l?l.lng:null,p_notes:$('#f_obs').value.trim()||null};
+ if(id){a.p_id=id;await rpc('cad_edit',a);toast('Indicação atualizada');editing=null;sub.cad='lista'}
+ else{a.p_by=cadWho();await rpc('cad_add',a);toast('Indicação salva')}
  render();
 }
 async function listaCad(){
- const d=await q(sb.from('people').select('*').order('created_at',{ascending:false}).limit(200));
- $('#cb').innerHTML=d.length?d.map(p=>pessoa(p)).join(''):'<div class="empty">Nenhuma indicação ainda.</div>';
+ const d=await rpc('cad_list',{p_code:cadCode()});window._cadList=d;
+ const el=$('#cb');if(!el)return;
+ el.innerHTML=d.length?d.map(p=>pessoa(p,p.status==='indicacao'?`<div class="acts"><div class="nt" onclick="editarInd('${p.id}')">Editar</div></div>`:'')).join(''):'<div class="empty">Nenhuma indicação feita ainda.</div>';
 }
+function editarInd(id){editing=(window._cadList||[]).find(x=>x.id===id)||null;sub.cad='nova';render()}
 
 /* ---------- CONFIRMAÇÃO ---------- */
 async function vConf(){
@@ -252,10 +317,8 @@ async function vConf(){
  const d=await q(sb.from('people').select('*').eq('status',sub.conf).order('created_at',{ascending:false}).limit(300));
  window._conf=d;
  $('#cb').innerHTML=d.length?d.map(p=>pessoa(p,sub.conf==='indicacao'
-  ?`<div class="acts"><div class="ok" onclick="setStatus('${p.id}','confirmado')">Confirmar</div><div class="no" onclick="setStatus('${p.id}','descartado')">Descartar</div></div>`
-  :sub.conf==='confirmado'
-  ?`<div class="acts"><div class="nt" onclick="editar('${p.id}')">Editar</div><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar a pendentes</div></div>`
-  :`<div class="acts"><div class="nt" onclick="editar('${p.id}')">Editar</div><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar a pendentes</div></div>`)).join(''):'<div class="empty">Nada por aqui.</div>';
+  ?(me.role==='projeto'?'':`<div class="acts"><div class="ok" onclick="setStatus('${p.id}','confirmado')">Confirmar</div><div class="no" onclick="setStatus('${p.id}','descartado')">Descartar</div></div>`)
+  :(me.role==='projeto'?'':`<div class="acts"><div class="nt" onclick="editar('${p.id}')">Editar</div><div class="nt" onclick="setStatus('${p.id}','indicacao')">Voltar a pendentes</div></div>`))).join(''):'<div class="empty">Nada por aqui.</div>';
 }
 function editar(id){
  const p=(window._conf||[]).find(x=>x.id===id);if(!p)return;
@@ -302,7 +365,7 @@ async function vProjeto(){
  $('#main').innerHTML=`<div class="cnt">
  ${[['anteriores','Anteriores','--ant'],['indicacoes','Indicações','--ind'],['confirmados','Confirmados','--con'],['descartados','Descartados','--des']].map(x=>`<div class="c"><span class="dot" style="background:var(${x[2]})"></span><div class="n">${s(x[0])}</div><div class="l">${x[1]}</div></div>`).join('')}</div>
  <div class="card"><div class="row"><span>Meta · novos confirmados</span><span class="mut">${pct}%</span></div><div class="bar"><i style="width:${Math.min(pct,100)}%"></i></div><div class="row"><span style="font-size:20px">${conf} <span class="mut">de ${meta}</span></span><span class="mut">faltam ${Math.max(meta-conf,0)}</span></div></div>
- ${d.map(c=>{const p=c.goal?Math.round(c.confirmados/c.goal*100):0;return `<div class="card"><div class="row"><span>${esc(c.name)}</span><span class="mut">${c.confirmados} de ${c.goal}</span></div><div class="bar"><i style="width:${Math.min(p,100)}%"></i></div><div class="mut">${c.indicacoes} pendentes · ${c.descartados} descartadas · ${c.anteriores} anteriores</div></div>`}).join('')||'<div class="empty">Nenhuma congregação cadastrada.</div>'}`;
+ ${d.map(c=>{const p=c.goal?Math.round(c.confirmados/c.goal*100):0;return `<div class="card"><div class="row"><span>${esc(c.name)}</span><span class="mut">${c.confirmados} de ${c.goal}</span></div><div class="bar"><i style="width:${Math.min(p,100)}%"></i></div><div class="mut" style="font-size:12px">${countsLine(c)}</div></div>`}).join('')||'<div class="empty">Nenhuma congregação cadastrada.</div>'}`;
 }
 
 /* ---------- CONFIGURAÇÃO ---------- */
@@ -317,7 +380,7 @@ async function vConfig(){
  <div class="half" style="margin-top:10px"><input id="g_nome" placeholder="Ex.: Grupo 1"><button class="btn sm" onclick="addGrupo()">Adicionar</button></div></div>
 
  <div class="card"><h3>Congregações de ouvintes</h3>
- ${congs.map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>${esc(c.name)}</div><select onchange="setCongGrupo(${c.id},this.value)" style="margin-top:6px;padding:8px 10px;font-size:13px">${gopt(c.group_id)}</select></div>`).join('')||'<p class="mut">Nenhuma congregação ainda.</p>'}
+ ${congs.map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div>${esc(c.name)}</div><select onchange="setCongGrupo(${c.id},this.value)" style="margin-top:6px;padding:8px 10px;font-size:13px">${gopt(c.group_id)}</select><div class="row" style="margin-top:6px"><span class="mut">Link de cadastro</span><span><button class="ghost" onclick="copiaLink(${c.id})">Copiar</button> <button class="ghost" onclick="compLink(${c.id})">Enviar</button> <button class="ghost" onclick="novoLink(${c.id})">Novo</button></span></div></div>`).join('')||'<p class="mut">Nenhuma congregação ainda.</p>'}
  <label>Nova congregação</label><input id="n_nome" placeholder="Nome da congregação">
  <select id="n_grupo" style="margin-top:8px">${gopt(null)}</select>
  <button class="btn sm" style="margin-top:10px" onclick="addCong()">Adicionar</button></div>
@@ -334,6 +397,10 @@ async function vConfig(){
  roleCh();
 }
 function roleCh(){const r=$('#u_role').value;$('#u_g').style.display=r==='grupo'?'block':'none';$('#u_c').style.display=r==='congregacao'?'block':'none'}
+const linkCong=id=>location.origin+location.pathname.replace(/[^/]*$/,'')+'?c='+congs.find(x=>x.id===id).access_code;
+async function copiaLink(id){const u=linkCong(id);try{await navigator.clipboard.writeText(u);toast('Link copiado')}catch(e){prompt('Copie o link:',u)}}
+function compLink(id){const c=congs.find(x=>x.id===id),u=linkCong(id);if(navigator.share)navigator.share({title:'Procura de Surdos',text:'Indicações de surdos — '+c.name,url:u}).catch(()=>{});else copiaLink(id)}
+async function novoLink(id){if(!confirm('O link antigo deixará de funcionar. Gerar um novo?'))return;const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,'0')).join('');await q(sb.from('congregations').update({access_code:code}).eq('id',id));reload()}
 async function reload(){await loadData();shell()}
 async function salvaRegiao(){const n=$('#c_reg').value.trim();if(!n)return;await q(sb.from('regions').update({name:n}).eq('id',me.region_id));toast('Nome salvo');reload()}
 async function addGrupo(){const n=$('#g_nome').value.trim();if(!n)return;await q(sb.from('confirmation_groups').insert({name:n,region_id:me.region_id}));reload()}
