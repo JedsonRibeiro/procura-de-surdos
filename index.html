@@ -65,6 +65,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--azul)}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;max-width:520px;margin:auto;background:#454c5b;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none;z-index:9999}
 .login{padding:max(60px,env(safe-area-inset-top)) 24px 24px}
 .login h1{font-size:26px;font-weight:300;margin-bottom:4px}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:20px;padding:9px 16px;font:inherit;font-size:13px;cursor:pointer}
+.sair{text-align:center;padding:6px 0 110px;margin-top:-90px;position:relative}
+.sair .ghost{padding:14px 28px;color:var(--mut)}
+.badge{font-size:12.5px;padding:3px 11px;border-radius:20px;background:color-mix(in srgb,var(--c) 28%,transparent);border:1px solid var(--c);white-space:nowrap;color:var(--tx);align-self:flex-start}
+.sec-h{display:flex;align-items:center;gap:8px;font-size:14px;margin:18px 0 10px}
+.sec-h .n{color:var(--mut);font-size:13px}
 .empty{text-align:center;color:var(--mut);padding:30px 10px;font-size:14px}
 </style>
 </head>
@@ -96,7 +102,8 @@ let sub={cad:'nova',conf:'indicacao'};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function aplicaTema(){document.documentElement.dataset.theme={claro:'claro',escuro:'escuro'}[ls.get('psd_tema')]||''}
 function tema(){const n={'':'escuro',escuro:'claro',claro:''}[ls.get('psd_tema')||'']||'';ls.set('psd_tema',n);aplicaTema();if($('nav'))shell()}
-const temaLb=()=>({claro:'Claro',escuro:'Escuro'}[ls.get('psd_tema')]||'Auto');
+const temaLb=()=>({claro:'Modo claro',escuro:'Modo escuro'}[ls.get('psd_tema')]||'Modo auto');
+function sair(){if(confirm('Deseja sair?'))LINK?saiLink():logout()}
 aplicaTema();
 const countsLine=c=>[['anteriores','--ant','anteriores'],['indicacoes','--ind','indicações'],['confirmados','--con','confirmados'],['descartados','--des','descartados']].map(x=>`<span style="margin-right:12px;white-space:nowrap"><span class="dot" style="background:var(${x[1]});margin:0 5px 0 0"></span>${c[x[0]]||0} ${x[2]}</span>`).join('');
 async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){toast(error.message);throw error}return data}
@@ -198,7 +205,7 @@ async function loadData(){
 function shell(){
  const t=LINK?['cadastrar']:ACCESS[me.role];
  const sub1=LINK?`<span onclick="trocaNome()" style="cursor:pointer">${esc(LINK.who)} · ${esc(LINK.name)}</span>`:`${esc(me.full_name)} · ${ROLES[me.role]}`;
- $('#app').innerHTML=`<header class="top"><div><h1>${esc(region?region.name:'Procura de Surdos')}</h1><p>${sub1}</p></div><div style="text-align:right"><button class="ghost" onclick="tema()">${temaLb()}</button><br><button class="ghost" onclick="${LINK?'saiLink()':'logout()'}">Sair</button></div></header><main id="main"></main><nav>${t.map(k=>`<div class="t-${k} ${k===tab?'on':''}" onclick="go('${k}')">${ICON[k]}<span>${TABS[k]}</span></div>`).join('')}</nav>`;
+ $('#app').innerHTML=`<header class="top"><div><h1>${esc(region?region.name:'Procura de Surdos')}</h1><p>${sub1}</p></div><button class="pill" onclick="tema()">${temaLb()}</button></header><main id="main"></main><div class="sair"><button class="ghost" onclick="sair()">Sair da conta</button></div><nav>${t.map(k=>`<div class="t-${k} ${k===tab?'on':''}" onclick="go('${k}')">${ICON[k]}<span>${TABS[k]}</span></div>`).join('')}</nav>`;
  render();
 }
 function go(k){tab=k;shell()}
@@ -212,9 +219,9 @@ function pessoa(p,acts){
  const [lb,cor]=ST[p.status];
  const end=[p.street,p.number].filter(Boolean).join(', ');
  return `<div class="pers"><div class="bd" style="background:${cor}"></div><div style="flex:1;min-width:0">
- <div class="nm">${esc(p.name)}</div>
+ <div class="row"><div class="nm">${esc(p.name)}</div><span class="badge" style="--c:${cor}">${lb}</span></div>
  <div class="sub">${esc([p.district,end].filter(Boolean).join(' · '))}</div>
- <div class="chip">${esc(congName(p.congregation_id))} · ${lb} · ${new Date(p.created_at).toLocaleDateString('pt-BR')}${p.discard_reason?' · '+esc(p.discard_reason):''}${p.created_by_name?' · por '+esc(p.created_by_name):''}</div>
+ <div class="chip">${esc(congName(p.congregation_id))} · ${new Date(p.created_at).toLocaleDateString('pt-BR')}${p.discard_reason?' · '+esc(p.discard_reason):''}${p.created_by_name?' · por '+esc(p.created_by_name):''}</div>
  ${mapLinks(p)}
  ${acts||''}</div></div>`;
 }
@@ -306,7 +313,11 @@ async function salvar(id){
 async function listaCad(){
  const d=await rpc('cad_list',{p_code:cadCode()});window._cadList=d;
  const el=$('#cb');if(!el)return;
- el.innerHTML=d.length?d.map(p=>pessoa(p,p.status==='indicacao'?`<div class="acts"><div class="nt" onclick="editarInd('${p.id}')">Editar</div></div>`:'')).join(''):'<div class="empty">Nenhuma indicação feita ainda.</div>';
+ if(!d.length){el.innerHTML='<div class="empty">Nenhuma indicação feita ainda.</div>';return}
+ el.innerHTML=[['indicacao','Indicados','--ind'],['confirmado','Confirmados','--con'],['descartado','Descartados','--des']].map(([st,t,c])=>{
+  const l=d.filter(p=>p.status===st);if(!l.length)return '';
+  return `<div class="sec-h"><span class="dot" style="background:var(${c});margin:0"></span>${t} <span class="n">${l.length}</span></div>`+l.map(p=>pessoa(p,st==='indicacao'?`<div class="acts"><div class="nt" onclick="editarInd('${p.id}')">Editar</div></div>`:'')).join('');
+ }).join('');
 }
 function editarInd(id){editing=(window._cadList||[]).find(x=>x.id===id)||null;sub.cad='nova';render()}
 
