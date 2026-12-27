@@ -73,6 +73,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--azul)}
 .mbal{pointer-events:auto;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:6px;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:100%}
 .mbase{padding:12px 16px max(14px,env(safe-area-inset-bottom))}.mbase .btn{margin:0}
 .cad label{margin:10px 0 4px}.cad textarea{display:block;resize:none;overflow:hidden}.cad .half>div{min-width:0}
+.tipos{display:flex;gap:10px;margin-bottom:12px}
+.tipos button{flex:1 1 auto;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--tx);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.tipos .on{background:var(--azulb);border-color:var(--azul)}
+:root[data-theme=escuro] .tipos .on{background:var(--segon)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=claro]) .tipos .on{background:var(--segon)}}
 .duo{gap:14px;margin-top:16px}.duo .btn{margin:0;min-height:56px;padding:8px 12px;line-height:1.3}
 .seg svg{width:19px;height:19px;vertical-align:middle;margin:-4px 6px -2px 0;color:#e07b7b}
 main.so{padding-bottom:12px}main.so+.sair{margin-top:0;padding-bottom:max(10px,env(safe-area-inset-bottom))}
@@ -234,6 +239,7 @@ function pessoa(p,acts){
  <div class="row"><div class="nm">${esc(p.name)}</div><span class="badge" style="--c:${cor}">${lb}</span></div>
  <div class="sub">${esc([p.district,end].filter(Boolean).join(' · '))}</div>
  <div class="chip">${esc(congName(p.congregation_id))} · ${new Date(p.created_at).toLocaleDateString('pt-BR')}${p.discard_reason?' · '+esc(p.discard_reason):''}${p.created_by_name?' · por '+esc(p.created_by_name):''}</div>
+ ${(t=>t.k?`<div class="sub" style="color:var(--tx)">${esc(t.k==='proximo'?p.notes:TIPOS[t.k])}</div>`:'')(lerTipo(p.notes))}
  ${mapLinks(p)}
  ${acts||''}</div></div>`;
 }
@@ -267,16 +273,31 @@ async function progresso(){
   el.innerHTML=`<div class="card"><div class="row"><span>${esc(i.name)}</span><span class="mut">${i.confirmados} de ${i.goal} confirmados</span></div><div class="bar"><i style="width:${Math.min(pct,100)}%"></i></div><div class="mut" style="font-size:12px">${countsLine(i)}</div></div>`;
  }catch(e){}
 }
+// tipo de endereço (teste): vai no começo das observações, sem mudar o banco
+const TIPOS={casa:'🏠 Casa',trabalho:'🛠️ Trabalho',proximo:'📍 Próximo a:'};
+let tipoEnd=null;
+function lerTipo(n){
+ n=n||'';
+ for(const k in TIPOS)if(n.startsWith(TIPOS[k]))return {k,txt:n.slice(TIPOS[k].length).replace(/^ (· )?/,'')};
+ return {k:null,txt:n};
+}
+function notaTipo(k,t){return !k?t:!t?TIPOS[k]:TIPOS[k]+(k==='proximo'?' ':' · ')+t}
+function escolheTipo(k){tipoEnd=tipoEnd===k?null:k;pintaTipo()}
+function pintaTipo(){
+ document.querySelectorAll('.tipos button').forEach(b=>{const on=b.dataset.k===tipoEnd;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ $('#f_obs').placeholder=tipoEnd==='proximo'?'Próximo a qual lugar? Ex.: mercado, escola':'';
+}
 function formNova(p){
+ const tp=lerTipo(p&&p.notes);tipoEnd=tp.k;
  const v=k=>esc(p&&p[k]!=null?p[k]:'');
  $('#cb').innerHTML=`
- <div class="cad"><label style="margin-top:0">Nome</label><input id="f_nome" value="${p&&p.name!=='não informado'?v('name'):''}" placeholder="Nome ou deixe em branco">
+ <div class="cad"><div class="tipos">${Object.keys(TIPOS).map(k=>`<button type="button" data-k="${k}" onclick="escolheTipo('${k}')">${TIPOS[k]}</button>`).join('')}</div><label style="margin-top:0">Nome</label><input id="f_nome" value="${p&&p.name!=='não informado'?v('name'):''}" placeholder="Nome ou deixe em branco">
  <div class="half"><div style="flex:2.6"><label>Rua ou avenida</label><input id="f_rua" placeholder="Rua, avenida, etc…" value="${v('street')}"></div><div><label>Número</label><input id="f_num" inputmode="numeric" value="${v('number')}"></div></div>
  <div class="half"><div><label>Bairro</label><input id="f_bairro" value="${v('district')}"></div><div><label>Cidade</label><input id="f_cid" value="Porto Alegre"></div></div>
- <label>Complemento ou observações</label><textarea id="f_obs" rows="1">${v('notes')}</textarea>
+ <label>Complemento ou observações</label><textarea id="f_obs" rows="1">${esc(tp.txt)}</textarea>
  <div class="half duo"><button class="btn sec campo" id="b_lugar" onclick="abrirMapa()">🗺️ Registrar uma localização</button><button class="btn campo" onclick="salvar(${p?`'${p.id}'`:'null'})">${p?'Salvar alterações':'Salvar indicação'}</button></div>
  <p class="mut" id="lugar_st" style="margin-top:8px"></p>${p?`<button class="btn sec" style="margin-top:14px" onclick="editing=null;sub.cad='lista';render()">Cancelar</button>`:''}</div>`;
- const ob=$('#f_obs'),cresce=()=>{ob.style.height='auto';ob.style.height=ob.scrollHeight+2+'px'};ob.oninput=cresce;cresce();
+ const ob=$('#f_obs'),cresce=()=>{ob.style.height='auto';ob.style.height=ob.scrollHeight+2+'px'};ob.oninput=cresce;cresce();pintaTipo();
  if(p&&p.lat!=null&&p.lng!=null)lugar={lat:p.lat,lng:p.lng};
  mostraLugar();
 }
@@ -369,13 +390,14 @@ function confirmaMapa(){
 }
 async function salvar(id){
  const nome=$('#f_nome').value.trim()||'não informado',rua=$('#f_rua').value.trim(),num=$('#f_num').value.trim();
+ if(tipoEnd==='proximo'&&!$('#f_obs').value.trim()){$('#f_obs').focus();return toast('Escreva próximo a qual lugar')}
  if(!rua&&!lugar)return toast('Informe a rua ou registre a localização');
  if(!id){
   const d=await rpc('cad_dup',{p_code:cadCode(),p_name:nome,p_street:rua,p_number:num});
   if(d&&!confirm(`Já existe cadastro de “${d.name}” com esses dados. Salvar mesmo assim?`))return;
  }
  const l=lugar;
- const a={p_code:cadCode(),p_name:nome,p_street:rua||null,p_number:num||null,p_district:$('#f_bairro').value.trim()||null,p_lat:l?l.lat:null,p_lng:l?l.lng:null,p_notes:$('#f_obs').value.trim()||null};
+ const a={p_code:cadCode(),p_name:nome,p_street:rua||null,p_number:num||null,p_district:$('#f_bairro').value.trim()||null,p_lat:l?l.lat:null,p_lng:l?l.lng:null,p_notes:notaTipo(tipoEnd,$('#f_obs').value.trim())||null};
  if(id){a.p_id=id;await rpc('cad_edit',a);toast('Indicação atualizada');editing=null;sub.cad='lista'}
  else{a.p_by=cadWho();await rpc('cad_add',a);toast('Indicação salva')}
  render();
