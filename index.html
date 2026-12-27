@@ -277,9 +277,20 @@ function formNova(p){
  if(p&&p.lat!=null&&p.lng!=null)lugar={lat:p.lat,lng:p.lng};
  mostraLugar();
 }
-function mostraLugar(){
+async function mostraLugar(){
  const el=$('#lugar_st');if(!el)return;
- el.textContent=lugar?`✓ Localização registrada${lugar.end?': '+lugar.end:''}. Toque no botão para ajustar.`:'Abra o mapa e marque o ponto exato.';
+ const l=lugar;
+ if(!l){el.textContent='Abra o mapa e marque o ponto exato.';return}
+ if(l.end==null){el.textContent='Buscando o endereço no mapa...';l.end=(await enderecoDe(l.lat,l.lng)).curto}
+ if(lugar!==l||!el.isConnected)return;
+ el.textContent='📍 '+(l.end||'Ponto registrado, sem endereço no mapa');
+}
+async function enderecoDe(lat,lng){
+ try{
+  const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=pt-BR&lat=${lat}&lon=${lng}`)).json();
+  const a=j.address||{},c=[a.road||a.pedestrian||a.footway,a.house_number,a.suburb||a.neighbourhood];
+  return {curto:c.filter(Boolean).join(', '),longo:[...c,a.city||a.town||a.village||a.municipality].filter(Boolean).join(', ')};
+ }catch(e){return {curto:'',longo:''}}
 }
 
 /* ---------- janela do mapa (só abre pelo botão) ---------- */
@@ -308,10 +319,10 @@ async function abrirMapa(){
  <div class="mbase"><button class="btn campo" onclick="confirmaMapa()">Registrar este ponto</button></div>`;
  document.body.append(o);
  const m=L.map('m_map',{zoomControl:false});
- mp={m,o,mexeu:false,end:'',seq:0,t:null,eu:null};
+ mp={m,o,mexeu:false,end:null,seq:0,t:null,eu:null};
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(m);
  m.on('dragstart zoomstart',()=>{if(mp)mp.mexeu=true});
- m.on('movestart',()=>{if(!mp)return;mp.seq++;mp.end='';clearTimeout(mp.t);$('#m_end').textContent='...'});
+ m.on('movestart',()=>{if(!mp)return;mp.seq++;mp.end=null;clearTimeout(mp.t);$('#m_end').textContent='...'});
  m.on('moveend',()=>{if(mp){clearTimeout(mp.t);mp.t=setTimeout(enderecoMapa,1000)}});
  m.on('click',e=>{mp.mexeu=true;m.panTo(e.latlng)});
  if(lugar)m.setView([lugar.lat,lugar.lng],18);else m.setView([-30.0346,-51.2177],12);
@@ -332,14 +343,9 @@ function meuPonto(ir){
 async function enderecoMapa(){
  const eu=mp;if(!eu)return;
  if(eu.m.getZoom()<16){$('#m_end').textContent='Aproxime o mapa até o local';return}
- const s=eu.seq,c=eu.m.getCenter();let t='';
- try{
-  const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=18&accept-language=pt-BR&lat=${c.lat}&lon=${c.lng}`)).json();
-  const a=j.address||{};
-  t=[a.road||a.pedestrian||a.footway,a.house_number,a.suburb||a.neighbourhood,a.city||a.town||a.village||a.municipality].filter(Boolean).join(', ');
- }catch(e){}
+ const s=eu.seq,c=eu.m.getCenter(),t=await enderecoDe(c.lat,c.lng);
  if(mp!==eu||eu.seq!==s)return;
- eu.end=t;$('#m_end').textContent=t||'Ponto marcado no mapa';
+ eu.end=t.curto||null;$('#m_end').textContent=t.longo||'Ponto marcado no mapa';
 }
 async function buscaMapa(ev){
  ev.preventDefault();
