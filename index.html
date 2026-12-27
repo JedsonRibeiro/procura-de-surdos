@@ -251,8 +251,8 @@ async function vCad(){
  if(!LINK&&!congs.length){$('#main').innerHTML='<div class="empty">Nenhuma congregação cadastrada ainda.<br>Peça ao administrador (Configuração).</div>';return}
  const pick=(!LINK&&congs.length>1&&me.role!=='congregacao')?`<select onchange="curCong=+this.value;editing=null;render()" style="margin-bottom:12px">${congs.map(c=>`<option value="${c.id}" ${c.id===curCong?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'';
  if(sub.cad==='lista')editing=null;
- $('#main').innerHTML=`${pick}<div id="prog"></div><div class="seg"><div class="${sub.cad==='nova'?'on':''}" onclick="sub.cad='nova';editing=null;render()">${editing?'Editar indicação':'Nova indicação'}</div><div class="${sub.cad==='lista'?'on':''}" onclick="sub.cad='lista';render()">Indicação feita</div></div><div id="cb"></div>`;
- progresso();
+ $('#main').innerHTML=`${pick}<div class="seg"><div class="${sub.cad==='nova'?'on':''}" onclick="sub.cad='nova';editing=null;render()">${editing?'Editar indicação':'Nova indicação'}</div><div class="${sub.cad==='lista'?'on':''}" onclick="sub.cad='lista';render()">Indicação feita</div></div>${sub.cad==='lista'?'<div id="prog"></div>':''}<div id="cb"></div>`;
+ if(sub.cad==='lista')progresso();
  sub.cad==='nova'?formNova(editing):listaCad();
 }
 async function progresso(){
