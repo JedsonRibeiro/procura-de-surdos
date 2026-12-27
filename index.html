@@ -11,7 +11,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f8f9fb">
 <title>Procura de Surdos</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--card:#fff;--seg:#eef0f4;--segon:#fff;--okbg:#f3fbf7;--nobg:#fff6f6;--bg:#f8f9fb;--line:#e8ebf0;--tx:#454c5b;--mut:#9aa1ae;--azul:#6f93c4;--azulb:#eef3fa;--ant:#5b616e;--ind:#f0cf72;--con:#7fc7a0;--des:#e69a9a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=claro]){--card:#1f2229;--seg:#262a33;--segon:#343945;--okbg:#1e2b25;--nobg:#2e2224;--bg:#16181d;--line:#2e323b;--tx:#d9dde5;--mut:#8a919e;--azul:#7fa3d4;--ant:#9aa1ae;color-scheme:dark}}
@@ -61,7 +60,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--azul)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-bottom:4px}
 .bar{height:5px;background:var(--seg);border-radius:5px;margin:8px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--con)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#map{height:230px;border-radius:14px;border:1px solid var(--line)}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;max-width:520px;margin:auto;background:#454c5b;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;display:none;z-index:9999}
 .login{padding:max(60px,env(safe-area-inset-top)) 24px 24px}
 .login h1{font-size:26px;font-weight:300;margin-bottom:4px}
@@ -77,7 +75,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--azul)}
 <body>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 const SB_URL='https://tvytwquzwomuqwiwvsvp.supabase.co';
@@ -97,7 +94,7 @@ const ICON={
  projeto:'<svg viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6"/></svg>',
  config:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100"/></svg>'
 };
-let me=null,region=null,groups=[],congs=[],tab=null,map=null,marker=null,LINK=null,curCong=null,editing=null;
+let me=null,region=null,groups=[],congs=[],tab=null,lugar=null,LINK=null,curCong=null,editing=null;
 let sub={cad:'nova',conf:'indicacao'};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function aplicaTema(){document.documentElement.dataset.theme={claro:'claro',escuro:'escuro'}[ls.get('psd_tema')]||''}
@@ -210,7 +207,7 @@ function shell(){
 }
 function go(k){tab=k;shell()}
 function render(){
- if(map){map.remove();map=null;marker=null}
+ lugar=null;
  ({cadastrar:vCad,confirmar:vConf,libras:vLibras,projeto:vProjeto,config:vConfig})[tab]();
 }
 
@@ -262,49 +259,34 @@ function formNova(p){
  <label>Rua ou avenida</label><input id="f_rua" value="${v('street')}">
  <div class="half"><div><label>Número</label><input id="f_num" inputmode="numeric" value="${v('number')}"></div><div><label>Bairro</label><input id="f_bairro" value="${v('district')}"></div></div>
  <label>Cidade</label><input id="f_cid" value="Porto Alegre">
- <label>Localização no mapa</label><div id="map"></div>
- <div class="half" style="margin-top:8px"><button class="btn sec sm" style="width:100%" onclick="buscar()">Buscar endereço</button><button class="btn sec sm" style="width:100%" onclick="meuLocal()">Minha localização</button></div>
- <button class="btn sec" onclick="abrirMaps()">Abrir no Google Maps</button>
- <p class="mut" style="margin-top:6px">Toque no mapa ou arraste o marcador para ajustar.</p>
+ <button class="btn sec" id="b_lugar" onclick="marcarLugar()">Registrar esta localização</button>
+ <p class="mut" id="lugar_st" style="margin-top:6px"></p>
  <label>Observações (opcional)</label><textarea id="f_obs" rows="2">${v('notes')}</textarea>
  <button class="btn" onclick="salvar(${p?`'${p.id}'`:'null'})">${p?'Salvar alterações':'Salvar indicação'}</button>${p?`<button class="btn sec" onclick="editing=null;sub.cad='lista';render()">Cancelar</button>`:''}`;
- map=L.map('map').setView([-30.0346,-51.2177],12);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
- map.on('click',e=>pin(e.latlng.lat,e.latlng.lng,false));
- if(p&&p.lat!=null&&p.lng!=null){pin(p.lat,p.lng,false);map.setView([p.lat,p.lng],17)}
+ if(p&&p.lat!=null&&p.lng!=null)lugar={lat:p.lat,lng:p.lng};
+ mostraLugar();
 }
-function pin(lat,lng,zoom=true){
- if(!marker)marker=L.marker([lat,lng],{draggable:true}).addTo(map);else marker.setLatLng([lat,lng]);
- if(zoom)map.setView([lat,lng],17);
+function mostraLugar(){
+ const el=$('#lugar_st');if(!el)return;
+ el.textContent=lugar?'✓ Localização registrada. Toque de novo para trocar pela localização atual.':'Use quando estiver em frente ao endereço.';
 }
-async function buscar(){
- const t=[$('#f_rua').value,$('#f_num').value,$('#f_bairro').value,$('#f_cid').value,'RS, Brasil'].filter(Boolean).join(', ');
- if(!$('#f_rua').value)return toast('Digite a rua');
- try{
-  const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q='+encodeURIComponent(t));
-  const j=await r.json();
-  if(!j.length)return toast('Endereço não encontrado. Toque no mapa para marcar.');
-  pin(+j[0].lat,+j[0].lon);
- }catch(e){toast('Não foi possível buscar agora. Toque no mapa para marcar.')}
-}
-function meuLocal(){
+function marcarLugar(){
  if(!navigator.geolocation)return toast('Localização indisponível');
- navigator.geolocation.getCurrentPosition(p=>pin(p.coords.latitude,p.coords.longitude),()=>toast('Permita o acesso à localização'));
-}
-function abrirMaps(){
- let u;
- if(marker){const l=marker.getLatLng();u=`https://www.google.com/maps?q=${l.lat},${l.lng}`}
- else u='https://www.google.com/maps/search/'+encodeURIComponent([$('#f_rua').value,$('#f_num').value,$('#f_bairro').value,$('#f_cid').value].filter(Boolean).join(', '));
- window.open(u,'_blank');
+ const b=$('#b_lugar');b.disabled=true;b.textContent='Registrando...';
+ const fim=()=>{b.disabled=false;b.textContent='Registrar esta localização'};
+ navigator.geolocation.getCurrentPosition(p=>{
+  fim();if(!b.isConnected)return;
+  lugar={lat:p.coords.latitude,lng:p.coords.longitude};mostraLugar();toast('Localização registrada');
+ },e=>{fim();if(b.isConnected)toast(e.code===1?'Permita o acesso à localização':'Não foi possível registrar. Tente de novo.')},{enableHighAccuracy:true,timeout:15000});
 }
 async function salvar(id){
  const nome=$('#f_nome').value.trim()||'não informado',rua=$('#f_rua').value.trim(),num=$('#f_num').value.trim();
- if(!rua&&!marker)return toast('Informe a rua ou marque no mapa');
+ if(!rua&&!lugar)return toast('Informe a rua ou registre a localização');
  if(!id){
   const d=await rpc('cad_dup',{p_code:cadCode(),p_name:nome,p_street:rua,p_number:num});
   if(d&&!confirm(`Já existe cadastro de “${d.name}” com esses dados. Salvar mesmo assim?`))return;
  }
- const l=marker?marker.getLatLng():null;
+ const l=lugar;
  const a={p_code:cadCode(),p_name:nome,p_street:rua||null,p_number:num||null,p_district:$('#f_bairro').value.trim()||null,p_lat:l?l.lat:null,p_lng:l?l.lng:null,p_notes:$('#f_obs').value.trim()||null};
  if(id){a.p_id=id;await rpc('cad_edit',a);toast('Indicação atualizada');editing=null;sub.cad='lista'}
  else{a.p_by=cadWho();await rpc('cad_add',a);toast('Indicação salva')}
